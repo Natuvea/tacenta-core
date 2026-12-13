@@ -73,6 +73,20 @@ compromises the device recovers the secret for a session recorded long before.
 ### Prekeys at rest
 
 - One-time prekey private keys are deleted as they are used, above.
+- A party may also delete one-time prekeys no message has used, for example
+  the ones an earlier deposit offered to a directory, once it no longer
+  expects a first message to name them. Such a deletion removes the entries
+  from the store and changes nothing else: the surviving one-time prekeys
+  keep their relative order in each list (session-persistence.md, Prekey
+  store), `next_id` does not move back, so a deleted identifier is never
+  issued again, and an initial message naming a deleted key is refused as
+  `UnknownPrekeyId`, like any identifier the store does not hold. In
+  `tacenta-core` this is `retire_one_time_prekeys`, which deletes, of each
+  kind separately, every one-time prekey whose identifier is below a bound
+  the caller gives except the newest (highest identifier) `keep` of them.
+  It lies outside the translated crates: it rewrites the store's encoding
+  and adopts the result only if the store's reader accepts it. It is tested,
+  not proved.
 - After the signed prekey is rotated, the previous private key may be kept
   briefly, to handle messages already in flight that named it, and must then be
   deleted.

@@ -6,6 +6,20 @@ is SemVer against the specified protocol (not the implementation).
 ## [Unreleased]
 
 ### Added
+- `protocol/key-deletion.md`, Prekeys at rest: a party may delete one-time
+  prekeys no message has used. The page had named only deletion on use. Such
+  a deletion keeps the survivors' order, leaves `next_id` and every other
+  field unchanged, and makes an initial message naming a deleted key fail
+  as `UnknownPrekeyId`. `tacenta-core` adds `retire_one_time_prekeys`
+  (`tacenta-core/src/sessions/retire.rs`), which deletes, of each kind,
+  every one-time prekey below a caller's bound except the newest `keep`.
+  It is outside the translated crates, works on the stored encoding and
+  adopts the result only if `PrekeyStore::from_bytes` accepts it. Its unit
+  tests include negative controls: a duplicated identifier, a stale count,
+  a bad signature and a miscounted removal are each refused, and the store
+  is left unchanged. No proof covers it. The stored format, the wire and the
+  translated crates are unchanged.
+
 - `protocol/identities-and-devices.md`: the identity pair digest
   (`PAIR_DIGEST_LABEL`) and the verification number. The pages had left
   identity-key comparison to the application (EX-09). The key order, the
