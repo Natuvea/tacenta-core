@@ -18,8 +18,14 @@
 //! The responder's establishment is the leaf's, unchanged.
 //! [`establish_responder_unattributed`] is the same establishment with the
 //! first plaintext wrapped as [`Unattributed`].
+//!
+//! [`retire_one_time_prekeys`], in [`retire`], deletes one-time prekeys no
+//! message has used. It is also outside the translated surface: it works on
+//! the prekey store's specified encoding and adopts the result only if the
+//! leaf's own reader accepts it.
 
 pub mod identity;
+pub mod retire;
 
 #[doc(inline)]
 pub use identity::{
@@ -29,6 +35,9 @@ pub use identity::{
     establish_responder_unattributed, identity_pair_digest, lookup, verification_number,
     verification_number_grouped,
 };
+
+#[doc(inline)]
+pub use retire::{RetireError, Retired, retire_one_time_prekeys};
 
 #[doc(inline)]
 pub use tacenta_lifecycle::{
