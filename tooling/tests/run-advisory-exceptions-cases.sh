@@ -28,6 +28,12 @@
 #   dalek-two-versions    two versions in the audited lockfile
 #   dalek-absent          none in the audited lockfile
 #   fuzz-lockfile-dalek   5.1.0 in the fuzz workspace's lockfile only
+#   dalek-git-source      the audited lockfile's curve25519-dalek from a git repository, version unchanged
+#   dalek-path-source     the same with no source line, as a path patch writes it
+#   patch-manifest        `[patch.crates-io]` naming curve25519-dalek in `tacenta-core/Cargo.toml`
+#   patch-table-header    `[patch.crates-io.curve25519-dalek]` in `tacenta-core/Cargo.toml`
+#   patch-cargo-config    the same patch in `tacenta-core/.cargo/config.toml`
+#   replace-manifest      `[replace]` naming curve25519-dalek in `tacenta-core/Cargo.toml`
 #   forced-backend        `--cfg curve25519_dalek_backend="simd"` in `tacenta-core/.cargo/config.toml`
 #   forced-backend-old-name  the same in `tacenta-core/.cargo/config`, the name cargo also reads
 #   nightly-cfg           `--cfg nightly` in `tacenta-core/.cargo/config.toml`
@@ -246,6 +252,46 @@ dalek_version fuzz-lockfile-dalek tacenta-core/fuzz/Cargo.lock 5.1.0
 run_gate
 refused fuzz-lockfile-dalek "tacenta-core/fuzz/Cargo.lock holds curve25519-dalek 5.1.0, outside 4.0.0 to 4.1.3"
 
+for kind in git path; do
+  new_repo
+  if [ "$kind" = git ]; then
+    new_source='source = "git+https://example.invalid/curve25519-dalek?rev=0#0"'
+    shown="git+https://example.invalid/curve25519-dalek?rev=0#0"
+  else
+    new_source='name = "curve25519-dalek"'
+    shown="a path (no source line)"
+  fi
+  # The source line follows the version line of the curve25519-dalek block.
+  awk -v s="$new_source" 'inblk && /^source = / { if (s != "name = \"curve25519-dalek\"") print s; inblk = 0; hit = 1; next }
+       /^name = "curve25519-dalek"$/ { inblk = 1 } /^\[\[package\]\]/ && !/dalek/ { if (inblk) inblk = 0 } { print }
+       END { exit hit ? 0 : 1 }' "$repo/$lockfile" > "$repo/$lockfile.planted" \
+    || wrong "dalek-$kind-source" "the plant did not land: no source line after the curve25519-dalek name"
+  mv "$repo/$lockfile.planted" "$repo/$lockfile"
+  run_gate
+  refused "dalek-$kind-source" "$lockfile lists curve25519-dalek 4.1.3 from $shown, not from crates.io"
+done
+
+new_repo
+printf '\n[patch.crates-io]\ncurve25519-dalek = { git = "https://example.invalid/dalek" }\n' >> "$repo/tacenta-core/Cargo.toml"
+run_gate
+refused patch-manifest "tacenta-core/Cargo.toml: curve25519-dalek is patched or replaced"
+
+new_repo
+printf '\n[patch.crates-io.curve25519-dalek]\npath = "../dalek"\n' >> "$repo/tacenta-core/Cargo.toml"
+run_gate
+refused patch-table-header "tacenta-core/Cargo.toml: curve25519-dalek is patched or replaced"
+
+new_repo
+mkdir -p "$repo/tacenta-core/.cargo"
+printf '[patch.crates-io]\ncurve25519-dalek = { path = "../dalek" }\n' > "$repo/tacenta-core/.cargo/config.toml"
+run_gate
+refused patch-cargo-config "tacenta-core/.cargo/config.toml: curve25519-dalek is patched or replaced"
+
+new_repo
+printf '\n[replace]\n"curve25519-dalek:4.1.3" = { path = "../dalek" }\n' >> "$repo/tacenta-core/Cargo.toml"
+run_gate
+refused replace-manifest "tacenta-core/Cargo.toml: curve25519-dalek is patched or replaced"
+
 # --- refused: a forced build ------------------------------------------------------------------------------------
 new_repo
 mkdir -p "$repo/tacenta-core/.cargo"
@@ -398,5 +444,5 @@ if [ "$fail" -ne 0 ]; then
   echo "run-advisory-exceptions-cases: $fail check(s) went wrong" >&2
   exit 1
 fi
-echo "run-advisory-exceptions-cases: $cases checks (this tree and a copy of its build files accepted; a changed ignore list, a second configuration or an --ignore, a curve25519-dalek outside 4.0.0 to 4.1.3 or not exactly one, a forced backend, a nightly cfg, RUSTC_BOOTSTRAP, a missing, nightly or beta toolchain file, a nightly toolchain in an unlisted file, a stale listed use, and a published crate or release build each refused for its own reason; a missing or malformed configuration, lockfile or toolchain file, a file that is not text, no git and no checkout each fail closed)"
+echo "run-advisory-exceptions-cases: $cases checks (this tree and a copy of its build files accepted; a changed ignore list, a second configuration or an --ignore, a curve25519-dalek outside 4.0.0 to 4.1.3 or not exactly one, one from another source or patched, a forced backend, a nightly cfg, RUSTC_BOOTSTRAP, a missing, nightly or beta toolchain file, a nightly toolchain in an unlisted file, a stale listed use, and a published crate or release build each refused for its own reason; a missing or malformed configuration, lockfile or toolchain file, a file that is not text, no git and no checkout each fail closed)"
 finished=yes

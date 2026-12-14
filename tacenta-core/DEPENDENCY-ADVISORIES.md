@@ -58,7 +58,7 @@ compiler, an x86_64 target, and, to be reached, a CPU with `avx512ifma` and
 `avx512vl`.
 
 **Why it is accepted here.** This repository ships source. Every crate is
-`publish = false`, no workflow builds or publishes a release, and nothing here
+`publish = false`, no workflow publishes a crate or a release, and nothing here
 produces a binary a consumer runs. Its own nightly builds are these, and none
 of them ships:
 
@@ -106,6 +106,9 @@ fails closed (exit 2) when it cannot read the tree:
   version is in 4.0.0 to 4.1.3. No other lockfile in the tree holds a version
   outside that range. A different version is enabled differently (5.0.0 needs
   no nightly compiler), so the exception does not carry over.
+- Every `curve25519-dalek` a lockfile lists comes from crates.io, and no
+  `[patch]` or `[replace]` table in a TOML build file names it. A patched copy
+  can keep the version number while being other code.
 - No build file sets a `curve25519-dalek` backend, passes the `nightly` cfg or
   sets `RUSTC_BOOTSTRAP`.
 - `rust-toolchain.toml` exists at the root, and it and any other
@@ -132,6 +135,13 @@ names it.
   the checkout or ignored by git).
 - A further nightly build added to a file the script already lists: its list
   is of files, not of commands.
+- A release-profile build other than `cargo build --release` or `-r`: `cargo
+  rustc --release`, `cargo install`, a profile set through `CARGO_PROFILE_*`.
+  `tooling/check-constant-time-asm.sh` runs `cargo rustc --release` to emit
+  assembly of `tacenta-kdf`, which does not depend on `curve25519-dalek`; it
+  produces no binary a consumer runs.
+- Build commands in files the script does not count as build files (`.env`,
+  `justfile`, PowerShell, JSON), or a word split by quoting (`night"ly"`).
 - Rust source, JSON, Markdown and Lean files, and comment lines.
 - The build that was actually run. It reads the tree's text; it does not
   inspect a compiled artifact.

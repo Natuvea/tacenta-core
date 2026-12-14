@@ -30,7 +30,10 @@ What is checked, each in a function of its own below:
                 holds exactly one curve25519-dalek and its version is in 4.0.0
                 to 4.1.3; every other Cargo.lock in the tree holds none outside
                 that range. Another version is enabled differently (5.0.0 needs
-                no nightly), so the exception does not carry over to it
+                no nightly), so the exception does not carry over to it. Every
+                curve25519-dalek a lockfile lists comes from crates.io, and no
+                `[patch]` or `[replace]` table in a TOML build file names it: a
+                patched copy keeps the version number and not the source read
   forced build  no build file sets a curve25519-dalek backend, passes the
                 `nightly` cfg, or sets RUSTC_BOOTSTRAP
   toolchain     `rust-toolchain.toml` at the root of the checkout exists, and
@@ -90,6 +93,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUDIT_TOML = ".cargo/audit.toml"
 AUDITED_LOCKFILE = "tacenta-core/Cargo.lock"
 PACKAGE = "curve25519-dalek"
+# The only source the exception was read against: the crates.io release.
+REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 # The advisory ids the audit configuration ignores: exactly these.
 EXPECTED = ("RUSTSEC-2026-0620",)
 # The versions whose AVX-512 backend needs a nightly compiler (see the header).
@@ -234,6 +239,12 @@ def lock_versions(rel):
         if not name or not version:
             raise InspectionFailed("%s: a [[package]] block has no name or no version" % rel)
         if name.group(1) == PACKAGE:
+            source = re.search(r'^source = "([^"]+)"$', block, re.M)
+            if not source or source.group(1) != REGISTRY:
+                raise Violation("%s lists %s %s from %s, not from crates.io. The exception was read against "
+                                "the crates.io release; a patched or vendored copy is other code."
+                                % (rel, PACKAGE, version.group(1),
+                                   source.group(1) if source else "a path (no source line)"))
             versions.append(version.group(1))
     return versions
 
@@ -259,6 +270,22 @@ def check_lockfiles(paths):
                             "fixed and the exception must go)." % (rel, PACKAGE, ", ".join(outside), RANGE_TEXT))
     return "lockfiles: %s holds one %s, within %s; %d other lockfile(s) hold none outside it" % (
         AUDITED_LOCKFILE, PACKAGE, RANGE_TEXT, len(locks) - 1)
+
+
+def check_patches(lines):
+    for rel in sorted(lines):
+        if not rel.endswith(".toml") and "/.cargo/" not in "/" + rel:
+            continue
+        table = ""
+        for line in lines[rel]:
+            header = re.match(r"\s*\[+\s*([^\]]*?)\s*\]+", line)
+            if header:
+                table = header.group(1)
+            if (table.startswith(("patch", "replace")) or re.match(r"\s*(patch|replace)\b", line)) \
+                    and PACKAGE in line.replace("_", "-"):
+                raise Violation("%s: %s is patched or replaced (%r). The exception was read against the "
+                                "crates.io release." % (rel, PACKAGE, line.strip()[:120]))
+    return "patches: no [patch] or [replace] of %s" % PACKAGE
 
 
 def check_forced(lines):
@@ -322,6 +349,7 @@ def check():
     return [
         check_ignores(paths, lines),
         check_lockfiles(paths),
+        check_patches(lines),
         check_forced(lines),
         check_toolchain_files(paths),
         check_nightly_uses(lines),
