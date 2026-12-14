@@ -34,6 +34,7 @@
 #   patch-table-header    `[patch.crates-io.curve25519-dalek]` in `tacenta-core/Cargo.toml`
 #   patch-cargo-config    the same patch in `tacenta-core/.cargo/config.toml`
 #   replace-manifest      `[replace]` naming curve25519-dalek in `tacenta-core/Cargo.toml`
+#   patch-quoted-header   `["patch".crates-io]` naming it in a workspace member's manifest
 #   forced-backend        `--cfg curve25519_dalek_backend="simd"` in `tacenta-core/.cargo/config.toml`
 #   forced-backend-old-name  the same in `tacenta-core/.cargo/config`, the name cargo also reads
 #   nightly-cfg           `--cfg nightly` in `tacenta-core/.cargo/config.toml`
@@ -286,6 +287,11 @@ mkdir -p "$repo/tacenta-core/.cargo"
 printf '[patch.crates-io]\ncurve25519-dalek = { path = "../dalek" }\n' > "$repo/tacenta-core/.cargo/config.toml"
 run_gate
 refused patch-cargo-config "tacenta-core/.cargo/config.toml: curve25519-dalek is patched or replaced"
+
+new_repo
+printf '\n["patch".crates-io]\ncurve25519-dalek = { path = "../dalek" }\n' >> "$repo/tacenta-core/boundary/Cargo.toml"
+run_gate
+refused patch-quoted-header "tacenta-core/boundary/Cargo.toml: curve25519-dalek is patched or replaced"
 
 new_repo
 printf '\n[replace]\n"curve25519-dalek:4.1.3" = { path = "../dalek" }\n' >> "$repo/tacenta-core/Cargo.toml"

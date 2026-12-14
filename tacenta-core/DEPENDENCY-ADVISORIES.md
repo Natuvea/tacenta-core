@@ -138,8 +138,9 @@ names it.
 - A release-profile build other than `cargo build --release` or `-r`: `cargo
   rustc --release`, `cargo install`, a profile set through `CARGO_PROFILE_*`.
   `tooling/check-constant-time-asm.sh` runs `cargo rustc --release` to emit
-  assembly of `tacenta-kdf`, which does not depend on `curve25519-dalek`; it
-  produces no binary a consumer runs.
+  assembly: of `tacenta-braid` and `tacenta-boundary` (which depends on
+  `curve25519-dalek`) with the stable compiler, and of `tacenta-kdf`, which does
+  not, with its pinned nightly. It produces no binary a consumer runs.
 - Build commands in files the script does not count as build files (`.env`,
   `justfile`, PowerShell, JSON), or a word split by quoting (`night"ly"`).
 - Rust source, JSON, Markdown and Lean files, and comment lines.

@@ -840,24 +840,25 @@ listed equivalent. The table lists the new edits and the ones whose lines moved.
 ## Addendum, 2026-12-14: the accepted advisory exception
 
 `tooling/check-advisory-exceptions.py` holds the conditions under which `cargo audit` ignores RUSTSEC-2026-0620
-(`tacenta-core/DEPENDENCY-ADVISORIES.md`). `python3 tooling/mutate-gates.py --only AX1` to `AX20`, on an aarch64
-Mac, against the commit that added them: the baseline passed (`run-advisory-exceptions-cases.sh`) and each edit made
-the runner print the case named in its `expect`. Twenty edits: eighteen seen as accepted, two as another wrong
-verdict, none message only, none survived. `python3 tooling/mutate-gates.py --guards
-tooling/check-advisory-exceptions.py --verdict` removed the gate's sixteen guards one at a time and reported that
-each changed a verdict and none survived.
+(`tacenta-core/DEPENDENCY-ADVISORIES.md`). `python3 tooling/mutate-gates.py --only AX1` to `AX27`, on an aarch64
+Mac, against the commit that added AX23 to AX27: the baseline passed (`run-advisory-exceptions-cases.sh`) and each
+edit made the runner print the case named in its `expect`. Twenty-seven edits: twenty-five seen as accepted, two as
+another wrong verdict (AX2 and AX16), none message only, none survived. `python3 tooling/mutate-gates.py --guards
+tooling/check-advisory-exceptions.py --verdict` removed the gate's eighteen guards one at a time; each changed a
+verdict, none changed only the diagnostic and none survived.
+
+The next commit reads a quoted key in a table header (`["patch".crates-io]`) and adds its case. AX26 and the guard
+removals were run again on that tree: AX26 is now seen as another wrong verdict (the same plant is still refused,
+through the check of a key line, with other words), and the eighteen guards each changed a verdict again. The other
+twenty-six edits were not run again; the change is to the line after the one AX26 removes.
 
 Two results say less than their label. AX2: with the nightly cfg no longer looked for, the planted `--cfg nightly`
-is still refused, by the check of nightly uses, with other words; the case fails on the words, not on an accepted
-tree. And four of the sixteen guards, removed by hand after that run, change only the diagnostic: without the
-guard on an unreadable audit configuration, on a lockfile package with no version or on a toolchain file with no
-channel, the script stops on an exception and its last handler exits 2; without the guard on git's exit status,
-the missing lockfile is refused next, also with exit 2. The tree is refused either way. AX11, AX17 and AX18 are
-the edits that take the refusal away, and each is seen as accepted.
+is still refused by the check of nightly uses, with other words; the case fails on the words, not on an accepted
+tree. AX16: with comment lines read, the tree itself is refused, which is a wrong verdict on the baseline case.
 
 No edit covers the last handler itself (an unexpected exception exits 2): no case can raise one on purpose. No edit
-covers the lists of file kinds beyond AX19, or the entries of `NIGHTLY_USES` one by one: an entry removed fails
-the `tree` case, which is the baseline.
+covers the lists of file kinds beyond AX19 and AX27, or the entries of `NIGHTLY_USES` one by one: an entry removed
+fails the `tree` case, which is the baseline.
 
 | Id | File | Edit | Runner | Result |
 |---|---|---|---|---|
@@ -881,20 +882,10 @@ the `tree` case, which is the baseline.
 | AX18 | `tooling/check-advisory-exceptions.py` | a toolchain file that names no channel is passed over | `run-advisory-exceptions-cases.sh` | seen as accepted |
 | AX19 | `tooling/check-advisory-exceptions.py` | a cargo configuration without the .toml suffix is not read | `run-advisory-exceptions-cases.sh` | seen as accepted |
 | AX20 | `tooling/check-advisory-exceptions.py` | an audited lockfile with no curve25519-dalek keeps the exception | `run-advisory-exceptions-cases.sh` | seen as accepted |
-
-### Re-run after the toolchain file and the move of the audit configuration
-
-The audit configuration moved to `.cargo/audit.toml` at the root, the check gained the requirement that
-`rust-toolchain.toml` exists at the root, and the workflow's audit job runs the check as a step of its own.
-`python3 tooling/mutate-gates.py --only AX1` to `AX22`, on the same machine, against the commit that added the
-step: the baseline passed and each edit made the runner print the case named in its `expect`. Twenty-two edits:
-twenty seen as accepted, two as another wrong verdict (AX2 and AX16, as before), none message only, none survived.
-`--guards tooling/check-advisory-exceptions.py --verdict` removed seventeen guards, the new one among them, and
-reported that each changed a verdict. The four guards whose removal changes only the diagnostic were not checked
-by hand again; their code did not change. The earlier edits to `tooling/ci.sh`, `tooling/check-workflows.sh` and
-`tooling/tests/run-gate-controls.sh` were not run again.
-
-| Id | File | Edit | Runner | Result |
-|---|---|---|---|---|
 | AX21 | `tooling/check-advisory-exceptions.py` | a tree with no toolchain file at its root is accepted | `run-advisory-exceptions-cases.sh` | seen as accepted |
 | AX22 | `tooling/check-advisory-exceptions.py` | a toolchain file anywhere in the tree stands in for the one at the root | `run-advisory-exceptions-cases.sh` | seen as accepted |
+| AX23 | `tooling/check-advisory-exceptions.py` | a curve25519-dalek from git or a path keeps the exception | `run-advisory-exceptions-cases.sh` | seen as accepted |
+| AX24 | `tooling/check-advisory-exceptions.py` | a lockfile entry with no source line, as a path patch writes it, is taken as the crates.io release | `run-advisory-exceptions-cases.sh` | seen as accepted |
+| AX25 | `tooling/check-advisory-exceptions.py` | a [patch] or [replace] of curve25519-dalek is not looked for | `run-advisory-exceptions-cases.sh` | seen as accepted |
+| AX26 | `tooling/check-advisory-exceptions.py` | the table a line is in is not tracked, so a patch named on its own line under [patch.crates-io] is missed | `run-advisory-exceptions-cases.sh` | seen as another wrong verdict |
+| AX27 | `tooling/check-advisory-exceptions.py` | only manifests are read for a patch, so a cargo configuration's [patch] is missed | `run-advisory-exceptions-cases.sh` | seen as accepted |

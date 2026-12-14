@@ -281,6 +281,8 @@ def check_patches(lines):
             header = re.match(r"\s*\[+\s*([^\]]*?)\s*\]+", line)
             if header:
                 table = header.group(1)
+                # Cargo accepts quoted keys in a header (`["patch".crates-io]`).
+                table = re.sub(r"[\"'\s]", "", table)
             if (table.startswith(("patch", "replace")) or re.match(r"\s*(patch|replace)\b", line)) \
                     and PACKAGE in line.replace("_", "-"):
                 raise Violation("%s: %s is patched or replaced (%r). The exception was read against the "
