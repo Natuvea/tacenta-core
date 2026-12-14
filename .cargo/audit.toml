@@ -1,0 +1,47 @@
+# Advisory exceptions for `cargo audit`, each with the reason it is one.
+#
+# `tooling/check-advisory-exceptions.py` refuses this file unless it ignores
+# exactly the ids that script lists, and checks the conditions below on every
+# run. An exception whose conditions nothing checks is a suppression. The
+# reasoning, with the source lines it was read from, is in
+# `tacenta-core/DEPENDENCY-ADVISORIES.md`.
+#
+# `cargo audit` reads this file from the directory it is run in, so the audit
+# runs at the root of the repository with `--file tacenta-core/Cargo.lock`.
+#
+# The script reads this file strictly: one table, one `ignore` list, one quoted
+# id to a line with a comma after it. Anything else is refused.
+
+[advisories]
+ignore = [
+    # RUSTSEC-2026-0620 -- `curve25519-dalek`: the AVX-512 backend can compute
+    # a wrong scalar multiplication on an attacker-chosen Edwards or Ristretto
+    # point. Patched in `>= 5.1.0`. An exception, not a fix: 4.1.3 is in the
+    # build graph, and XEdDSA verification (`ed25519-dalek`'s `verify_strict`)
+    # multiplies a point the peer chose.
+    #
+    # Condition. In 4.0.0 to 4.1.3 that backend is compiled only by a nightly
+    # compiler for x86_64 (the crate's build script reads the compiler's
+    # channel), and then chosen at run time on a CPU with avx512ifma and
+    # avx512vl. A stable compiler does not compile it. This repository ships
+    # source and builds no artifact a consumer runs; its own nightly builds
+    # are the fuzz targets and the translation to Lean, neither shipped.
+    # X25519 (x-only) is unaffected in any build.
+    #
+    # Checked by the script: this list; exactly one `curve25519-dalek` in
+    # Cargo.lock, within 4.0.0 to 4.1.3; no forced backend, no nightly cfg and
+    # no bootstrap override in a build file; `rust-toolchain.toml` at the root
+    # exists and names a stable toolchain, so a build in this tree through
+    # rustup uses stable whatever the machine's default is; nightly is named
+    # only in the build files the script lists; nothing here publishes or
+    # builds a release.
+    #
+    # Not checked: the compiler a consumer of this library builds with. A
+    # consumer building with nightly for x86_64 and running on such a CPU gets
+    # the affected backend.
+    #
+    # Read against the curve25519-dalek 4.1.3 source on 2026-12-14. The
+    # exception is reviewed when the workspace moves to
+    # `curve25519-dalek >= 5.1.0`, and is removed then.
+    "RUSTSEC-2026-0620",
+]

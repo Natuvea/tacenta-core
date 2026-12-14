@@ -14,6 +14,11 @@
 #                                  missing and broken manifests refused by directory, a new directory found, a
 #                                  missing cache or cargo a skip locally and a failure in CI; it runs the real cargo
 #                                  (the hosted image has it) with an empty cargo home, and fails without cargo
+#   run-advisory-exceptions-cases.sh  the conditions of the one ignored advisory (check-advisory-exceptions.py, a step
+#                                  of tooling/ci.sh and of the workflow's audit job): this tree accepted, and a copy of its build files with a
+#                                  changed ignore list, a curve25519-dalek outside its range, a forced backend, a
+#                                  nightly toolchain in an unlisted file or a release build refused, each for its
+#                                  own reason; a tree that cannot be read fails closed
 #   run-regenerate-in-container-cases.sh  the comparison and the --check verdict of regenerate-in-container.sh, with a stub docker
 #   run-attest-negatives-shard-cases.sh  the sharding of check-attest-negatives.sh: a slice that is skipped, run
 #                                  twice or lost, a shard that fails or is killed, and the seam that cannot reach CI
@@ -117,6 +122,7 @@ bash "$root/tooling/check-landing.sh"
 bash "$here/run-check-shell-portability-cases.sh"
 bash "$here/run-exit-trap-status-cases.sh"
 bash "$here/run-lockfile-check-cases.sh"
+bash "$here/run-advisory-exceptions-cases.sh"
 python3 "$root/tooling/gate-inventory.py" --check
 tree_after="$(git -C "$root" status --porcelain --untracked-files=all)"
 if [ "$tree_after" != "$tree_before" ]; then

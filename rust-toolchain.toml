@@ -1,0 +1,19 @@
+# The default Rust toolchain for every cargo and rustc run from inside this
+# checkout through rustup: the current stable release.
+#
+# Why it is here. `curve25519-dalek` 4.1.3 compiles its AVX-512 backend only
+# with a nightly compiler, and that backend is the subject of RUSTSEC-2026-0620
+# (`tacenta-core/DEPENDENCY-ADVISORIES.md`). Without this file a machine whose
+# rustup default is a nightly builds and tests the workspace with it.
+# `tooling/check-advisory-exceptions.py` refuses the tree when this file is
+# missing or names anything but `stable` or a numbered release.
+#
+# The scripts that need a nightly name it themselves (`cargo +<toolchain>`,
+# `rustup run <toolchain>`, Charon's own), and that takes precedence over this
+# file. So do RUSTUP_TOOLCHAIN and a `rustup override` for the directory; a
+# compiler that is not run through rustup does not read this file at all.
+#
+# No version is pinned: `stable` is what the hosted workflow installs, and a
+# numbered release would be downloaded on every machine that lacks it.
+[toolchain]
+channel = "stable"
