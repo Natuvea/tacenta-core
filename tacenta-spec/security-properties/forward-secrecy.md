@@ -215,7 +215,8 @@ secrets does not learn `SK`.
 - **Rests on:** ASM-01, ASM-02, ASM-04, ASM-05, ASM-09, ASM-11.
 - **Status: assumed (ASM-02, ASM-04, ASM-05, ASM-09).** No proof covers it.
 - **Does not cover:**
-  - When those deletions happen. A one-time prekey is deleted when it is used.
+  - When those deletions happen. A one-time prekey is deleted when it is used,
+    or unused when the party retires it (key-deletion.md, Prekeys at rest).
     A signed or last-resort prekey is deleted only at the rotation after the
     one that retires it, and the caller decides when to rotate (ASM-11). Until
     both are deleted, a session established without a one-time curve prekey,

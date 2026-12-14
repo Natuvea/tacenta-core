@@ -19,6 +19,8 @@ is SemVer against the specified protocol (not the implementation).
   a bad signature and a miscounted removal are each refused, and the store
   is left unchanged. No proof covers it. The stored format, the wire and the
   translated crates are unchanged.
+  `security-properties/forward-secrecy.md` names the same second deletion
+  route where it says when one-time prekeys are deleted.
 
 - `protocol/identities-and-devices.md`: the identity pair digest
   (`PAIR_DIGEST_LABEL`) and the verification number. The pages had left
