@@ -155,6 +155,7 @@ compare, refusing a non-canonical spelling (CR-18).
 | `tacenta-core/triple/src/lib.rs::State::from_bytes` | decodes the composite of both ratchets. |
 | `tacenta-core/braid/src/lib.rs::Braid::from_bytes` | decodes the agreement state, tag and all. |
 | `tacenta-core/braid/src/lib.rs::Auth::from_bytes` | private sub-decoder for the fixed-width authenticator; reached only through `Braid::from_bytes`. |
+| `tacenta-core/src/sessions/retire.rs::Layout::read` | private; locates the two one-time lists in a prekey store's encoding for `retire_one_time_prekeys`, outside the translated surface. Its only input is what `PrekeyStore::to_bytes` returned a line earlier, never bytes from a peer or a storage layer. Reads only the current version, bounds-checked throughout (`None` on anything else, and a test runs it over every truncation), and returns byte ranges, not keys. Nothing it locates is adopted until `PrekeyStore::from_bytes`, above, has accepted the rewritten store in full. |
 
 ### Mutating, and safe only because of a caller
 
