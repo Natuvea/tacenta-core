@@ -100,6 +100,11 @@ impl std::error::Error for RetireError {}
 /// when it hands a batch out can pass that record as `below` later to name
 /// "every key from that batch or earlier".
 ///
+/// The bound is one number for both kinds, and a batch issues its curve
+/// identifiers before its KEM ones. A bound taken from `next_id` after a
+/// batch covers the whole batch of both kinds; a bound taken anywhere else
+/// can split a batch, retiring curve keys of it and no KEM keys.
+///
 /// What else holds afterwards, and what the store's reader checks:
 ///
 /// - **Nothing else changes.** The signed prekey, the last-resort KEM key,
@@ -505,6 +510,25 @@ mod tests {
         .expect("retire");
         assert_eq!(retired, Retired { curve: 2, kem: 1 });
         assert_eq!(store.one_time_remaining(), (2, 2));
+    }
+
+    #[test]
+    fn a_bound_that_reaches_one_kind_only_still_retires_it() {
+        let r = &mut rng();
+        let bob = Identity::generate(r);
+        let mut store = bob.create_prekeys(4, r);
+        let (curve, kem) = ids(&store);
+        // A batch issues its curve identifiers first, so a bound just past
+        // the last curve one reaches every curve key and no KEM key.
+        let below = curve.iter().max().expect("curve keys") + 1;
+        assert!(kem.iter().all(|id| *id >= below), "{curve:?} {kem:?}");
+        let outside = outside_lists(&store);
+
+        let retired = retire_one_time_prekeys(&mut store, below, 1).expect("retire");
+        assert_eq!(retired, Retired { curve: 3, kem: 0 });
+        assert_eq!(store.one_time_remaining(), (1, 4));
+        assert_eq!(ids(&store).1, kem);
+        assert_eq!(outside_lists(&store), outside);
     }
 
     // ---------------------------------------------------- negative controls
