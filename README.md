@@ -521,7 +521,15 @@ the heavy one). In the other direction
 the script runs three steps the workflow does not: the interoperability
 harness, which is not in this public tree and skips here, the fuzz smoke
 run, which needs `cargo-fuzz` and a nightly toolchain, and the offline lockfile check
-(`tooling/check-lockfiles.sh`). That check finds every `Cargo.lock` in the checkout with git (tracked, or new and
+(`tooling/check-lockfiles.sh`). The advisory audit ignores one advisory, RUSTSEC-2026-0620 against
+`curve25519-dalek`, whose affected backend the locked version compiles only with a nightly compiler;
+[`tacenta-core/DEPENDENCY-ADVISORIES.md`](tacenta-core/DEPENDENCY-ADVISORIES.md) says why, what a consumer who
+builds with nightly must know, and what the check of that exception (`tooling/check-advisory-exceptions.py`) does
+and does not see. The check runs before the audit in the script and in the workflow's audit job. It fails when a
+condition of the exception no longer holds (the ignore list, the locked version, a forced backend, a missing or
+unstable `rust-toolchain.toml` at the root, a nightly toolchain named outside the listed files, a release build) and
+fails closed when it cannot read the tree; its cases (`tooling/tests/run-advisory-exceptions-cases.sh`) run in the
+workflow through `run-gate-controls.sh`. The lockfile check finds every `Cargo.lock` in the checkout with git (tracked, or new and
 not ignored) and runs `cargo metadata --locked --offline` in its directory, so a manifest change whose lockfile
 was not updated fails here and not only in a hosted `--locked` build, including the fuzz workspace's, which no
 hosted job builds. It needs `cargo` and a cargo registry cache that already holds the locked packages (any
@@ -599,7 +607,7 @@ workflow runs.
 
 | Prerequisite | Version | Used by |
 | --- | --- | --- |
-| Rust toolchain (`cargo`, `clippy`, `rustfmt`) | stable | the Rust crates and the vector runner |
+| Rust toolchain (`cargo`, `clippy`, `rustfmt`) | stable; `rust-toolchain.toml` at the root makes it the default of every cargo run in the checkout through rustup, so its components and targets are the ones that count | the Rust crates and the vector runner |
 | `rustup toolchain install 1.87` | 1.87, the `rust-version` every crate names | the MSRV compile check; skipped locally when absent, failed in CI |
 | `cargo-audit` (`cargo install --locked cargo-audit`) | any current release | the advisory audit; skipped locally when absent, failed in CI |
 | `rustup target add armv7-linux-androideabi` | matching the toolchain | the 32-bit compile check; skipped locally when absent, failed in CI |

@@ -128,7 +128,7 @@
             },
             {
               "id": "msrv_check",
-              "run": "cargo check --locked --workspace --all-targets"
+              "run": "cargo \"+$MSRV\" check --locked --workspace --all-targets"
             },
             {
               "uses": "./.github/actions/assurance-receipt",
@@ -294,13 +294,16 @@
               }
             },
             {
+              "id": "audit_guard",
+              "run": "python3 tooling/check-advisory-exceptions.py"
+            },
+            {
               "id": "audit_install",
               "run": "cargo install --locked cargo-audit"
             },
             {
               "id": "audit_run",
-              "run": "cargo audit",
-              "working-directory": "tacenta-core"
+              "run": "cargo audit --file tacenta-core/Cargo.lock"
             },
             {
               "uses": "./.github/actions/assurance-receipt",
@@ -308,7 +311,7 @@
                 "id": "audit",
                 "classification": "required",
                 "command": "cargo-audit",
-                "required-outcomes": "audit_install=${{ steps.audit_install.outcome }},audit_run=${{ steps.audit_run.outcome }}"
+                "required-outcomes": "audit_guard=${{ steps.audit_guard.outcome }},audit_install=${{ steps.audit_install.outcome }},audit_run=${{ steps.audit_run.outcome }}"
               }
             }
           ]

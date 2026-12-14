@@ -466,9 +466,20 @@ bash tooling/check-constant-time-asm.sh
 # present today sit in transitive build-time dependencies and are not fixable
 # here. Skips locally when the tool is absent and fails in CI, the rule the
 # MSRV and 32-bit checks follow.
+#
+# One advisory is ignored, in `.cargo/audit.toml` at the root: RUSTSEC-2026-0620 against curve25519-dalek,
+# whose affected backend the 4.0.0 to 4.1.3 line compiles only with a nightly compiler. The step before the
+# audit checks the conditions that exception was written under (the ignore list is exactly that id, the locked
+# version is in that range, `rust-toolchain.toml` at the root names stable, nothing forces the backend or names
+# nightly outside the listed files, nothing here builds a release) and fails closed; it needs git and python3 only, so it runs whether or not `cargo-audit`
+# is installed. What it cannot see is in `tacenta-core/DEPENDENCY-ADVISORIES.md`.
+echo "== Rust: the conditions of the accepted advisory exception hold =="
+python3 tooling/check-advisory-exceptions.py
 echo "== Rust: dependency advisories (cargo audit) =="
 if command -v cargo-audit >/dev/null 2>&1; then
-  (cd tacenta-core && cargo audit)
+  # From the root, where `cargo audit` finds `.cargo/audit.toml`; it does not look in a parent directory. The
+  # configuration is not under `tacenta-core/.cargo/` because that directory is a hashed input of the translation.
+  cargo audit --file tacenta-core/Cargo.lock
 elif [ "${GITHUB_ACTIONS:-}" = "true" ]; then
   echo "ci: cargo-audit is not installed on the runner; install it with 'cargo install cargo-audit --locked'" >&2
   exit 1
