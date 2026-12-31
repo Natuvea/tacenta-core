@@ -102,8 +102,9 @@ ag_type = 0x00   none
 ```
 
 A seventh member of the specification's set, `Ct1Ack`, is never produced by
-this implementation -- the acknowledgement always rides on an `ek_vector`
-chunk. It has no
+this implementation -- the acknowledgement is `0x03`, which carries an
+`ek_vector` chunk while the sender has one and `chunk_present = 0x00` once its
+encoder is exhausted; a reader accepts both. `Ct1Ack` has no
 byte here on purpose, so a peer emitting one fails to parse rather than being
 ignored without error, as recorded on [the Braid's page](mlkem-braid.md). The
 *set* of members is the specification's; the byte

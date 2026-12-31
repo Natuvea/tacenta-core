@@ -186,6 +186,14 @@ is SemVer against the specified protocol (not the implementation).
       KEM key pair, the identity and the prekey store (LIM-11).
 
 ### Changed
+- `protocol/mlkem-braid.md` (Messages, Sending, Encoder lifetime) and
+  `protocol/message-format.md`: the pages say which type each state sends when
+  its encoder has no codeword left. For `Ct1Received` it is now `EkCt1Ack` (it
+  was `None`); for the others it stays `None`. The wire format is unchanged. `Model.Braid`'s encoder does not
+  run out, so no vector covers these sends and the send refinement theorems
+  keep their live-encoder premise.
+- `decisions/ADR-0006-specification-is-normative.md`: the date and the commit
+  of #297.
 - `decisions/ADR-0006-specification-is-normative.md`, point 6, amended by #297 and recorded
   in Status: effective when that pull request was merged into `main`, not retrospectively;
   the next change to this directory records that date and the commit in Status. Point 6 had

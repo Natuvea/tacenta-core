@@ -21,13 +21,11 @@ taking their *content* from implementation files (`GAPS-5.md`, G5-07).
 Amended 2026-10-28: the reader is called the specification-only, project-controlled reader;
 nothing else changed (`tacenta-spec/CHANGELOG.md`).
 
-Amended by #297, effective when that pull request was merged into `main`: point 6 says
+Amended 2026-11-20 by #297 (`afa132e7` on `main`): point 6 says
 what each pass of a reader offered as evidence of sufficiency records, and what a pass
 may be called given its record. It had not said what a pass records. No requirement of
 the point is relaxed, the amendment is not retrospective, and no target, closure or
-level changes (`tacenta-spec/CHANGELOG.md`). The next change to `tacenta-spec/` records
-here the date and the commit on `main` that #297 produced; until then the pull request's
-merge record is the reference.
+level changes (`tacenta-spec/CHANGELOG.md`).
 
 ## Context
 

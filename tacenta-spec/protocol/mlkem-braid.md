@@ -285,16 +285,18 @@ type       what the codeword is from      also says
 None       no codeword                    nothing
 Hdr        header || MacHdr
 Ek         ek_vector
-EkCt1Ack   ek_vector                      the sender holds all of ct1
+EkCt1Ack   ek_vector, or none             the sender holds all of ct1
 Ct1        ct1
 Ct2        ct2 || MacCt
 ```
 
 The published document's section 2.3 has a seventh type, `Ct1Ack`: an
 acknowledgement of `ct1` with no codeword. No state here sends it. The
-acknowledgement always rides on an `ek_vector` codeword, because the sender
-never learns that `ek_vector` has arrived in full and so always has one to
-send. The wire has no byte for it (message-format.md).
+acknowledgement is `EkCt1Ack`, which rides on an `ek_vector` codeword while
+the sender's encoder has one to give: the sender never learns that
+`ek_vector` has arrived in full, so it keeps sending them. Once that encoder
+is exhausted, `EkCt1Ack` is sent with no codeword (Sending). The wire has no
+byte for `Ct1Ack` (message-format.md).
 
 **On the wire.** Every ratchet message carries exactly one Braid message: the
 one the Braid's send produced in the same `encrypt`. It fills the composite
@@ -365,7 +367,8 @@ state                  type       codeword                              transiti
 KeysUnsampled          Hdr        index 0 of a new header encoder       (1)
 KeysSampled            Hdr        next index of the header encoder
 HeaderSent             Ek         next index of the ek_vector encoder
-Ct1Received            EkCt1Ack   next index of the ek_vector encoder
+Ct1Received            EkCt1Ack   next index of the ek_vector encoder,
+                                  or none once it is exhausted
 EkSentCt1Received      None       none
 NoHeaderReceived       None       none
 HeaderReceived         Ct1        index 0 of a new ct1 encoder          (7)
@@ -380,8 +383,9 @@ Ct2Sampled             Ct2        next index of the ct2 encoder
 - `Ct1Received` sends from the `ek_vector` encoder that (2) started,
   continuing its indices. `EkReceivedCt1Sampled` likewise continues the `ct1`
   encoder that (7) started.
-- A state whose encoder is exhausted sends `None` with no codeword and does
-  not change (Encoder lifetime).
+- A state whose encoder is exhausted sends with no codeword and does not
+  change (Encoder lifetime). `Ct1Received` still sends `EkCt1Ack`, its
+  acknowledgement of `ct1`; every other such state sends `None`.
 - `Failed` puts nothing on the wire (Failure).
 
 The two sending transitions:
@@ -637,11 +641,12 @@ larger chunk heals proportionally faster at the cost of per-message overhead;
 `tacenta-core/tests/post_quantum_stack.rs`, asserted as a range so that a
 change to the chunking has to be stated.
 
-**Encoder lifetime.** An encoder emits at most 65,536 codewords. An epoch whose
-peer never replies exhausts its encoder at that point. From then on, a state
-that would send a codeword from that encoder sends a message of type `None`,
-stamped with its current epoch and carrying no codeword, and does not change
-state. The refinement theorems in `tacenta-proofs` take a live encoder as a
+**Encoder lifetime.** An encoder emits at most 65,536 codewords. A party that
+sends that many times from one encoder within an epoch exhausts it, as a
+party whose peer never replies does. From then on, a state that would send a
+codeword from that encoder sends a message stamped with its current epoch and
+carrying no codeword, and does not change state. The message's type is
+`EkCt1Ack` from `Ct1Received` and `None` from every other state (Sending). The refinement theorems in `tacenta-proofs` take a live encoder as a
 precondition and `CLAIMS.md` records it.
 
 ## Sources
