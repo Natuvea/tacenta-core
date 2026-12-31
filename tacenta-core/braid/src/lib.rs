@@ -100,7 +100,7 @@ pub enum MsgType {
     Hdr,
     /// Part of `ek_vector`.
     Ek,
-    /// Part of `ek_vector`, and `ct1` arrived in full.
+    /// `ct1` arrived in full; with part of `ek_vector` while there is one.
     EkCt1Ack,
     /// Part of `ct1`.
     Ct1,
@@ -113,9 +113,9 @@ pub enum MsgType {
 ///
 /// The specification's message enum has a seventh member, `Ct1Ack`, which
 /// acknowledges `ct1` with no payload attached. No state produces it: the
-/// acknowledgement always rides on an `ek_vector` chunk, because the sender
-/// never learns that `ek_vector` has been fully received and so never runs out
-/// of chunks to attach it to. It is absent here rather than present and dead, so
+/// acknowledgement is `EkCt1Ack`, on an `ek_vector` chunk while the sender's
+/// encoder has one and with no chunk once that encoder is exhausted
+/// (mlkem-braid.md, Sending). It is absent here rather than present and dead, so
 /// that a peer emitting one fails to parse instead of being ignored without
 /// notice.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -142,8 +142,8 @@ impl Msg {
                 data: Some(c),
             },
             // A stream that has produced all 65536 of the field's codewords has
-            // nothing left to say. Unreachable in practice: the largest value
-            // here is 48 codewords.
+            // no codeword left. The send is then `None`, from every state but
+            // Ct1Received, which does not come here.
             None => Msg::empty(epoch),
         }
     }
@@ -774,9 +774,16 @@ impl Braid {
             } => {
                 let chunk = ek_enc.next_chunk();
                 (
-                    // The acknowledgement rides on the chunk: this is why the
-                    // specification's bare Ct1Ack is never sent.
-                    Msg::with(epoch, MsgType::EkCt1Ack, chunk),
+                    // The acknowledgement rides on the chunk while the encoder
+                    // has one, which is why the specification's bare Ct1Ack is
+                    // never sent. Once it is exhausted the acknowledgement is
+                    // still sent, as EkCt1Ack with no codeword
+                    // (mlkem-braid.md, Sending).
+                    Msg {
+                        epoch,
+                        ty: MsgType::EkCt1Ack,
+                        data: chunk,
+                    },
                     None,
                     State::Ct1Received {
                         epoch,

@@ -119,6 +119,11 @@ the KEM nor the encoder the state holds -- so `BraidState.toCt2Sampled` and
 answer out again. That is the one place a stored Braid can be run, and it is
 enough for the ceiling.
 
+**The model's encoder has no last index.** `Model.Braid.Encoder` numbers its
+codewords without end, so the model does not state what a state sends when its
+encoder has none left (mlkem-braid.md, Encoder lifetime), and no vector covers
+it. `tacenta-core/tests/braid_sends_with_no_codeword.rs` tests the Rust there.
+
 **What the Braid's model does not state, and why it conforms anyway.** For
 tags 1 to 4 the page also requires the `header` and `ek_vector` inside the
 stored `key_pair` to pass the KEM split's validation, and **scopes that clause

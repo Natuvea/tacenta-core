@@ -258,8 +258,9 @@ def send(state: State, kem) -> SendResult:
     if s.tag in _SENDS_FROM:
         name, typ = _SENDS_FROM[s.tag]
         cw = getattr(s, name).issue()
-        if cw is None:                          # Encoder lifetime: None, no codeword, no change
-            return SendResult(s, Message(e, K.AG_NONE, None), e - 1, None)
+        if cw is None:                          # Encoder lifetime, Sending: no codeword, no change
+            typ = K.AG_EK_CT1_ACK if s.tag == CT1_RECEIVED else K.AG_NONE
+            return SendResult(s, Message(e, typ, None), e - 1, None)
         return SendResult(s, Message(e, typ, cw), e - 1, None)
     return SendResult(s, Message(e, K.AG_NONE, None), e - 1, None)
 

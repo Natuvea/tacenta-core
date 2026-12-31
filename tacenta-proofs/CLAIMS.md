@@ -408,10 +408,10 @@ this section says in one place what is not proved.
   bridge, as above. A satisfiable hypothesis is still only
   a hypothesis (`LIMITATIONS.md`).
 - **The ML-KEM Braid's T3 theorems carry two preconditions beyond the
-  boundary agreements.** `step_send_refines`, `Braid.send_refines`,
-  `step_receive_refines` and `Braid.receive_refines` take a live encoder
-  (fewer than 65,536 codewords emitted) and an unspliced chunk stream
-  (`HonestChunk`), and the erasure agreement they rest on is bounded to what
+  boundary agreements.** `step_send_refines` and `Braid.send_refines` take
+  a live encoder (fewer than 65,536 codewords emitted);
+  `step_receive_refines` and `Braid.receive_refines` take an unspliced chunk
+  stream (`HonestChunk`). The erasure agreement they rest on is bounded to what
   a real erasure code can satisfy, as is the KEM agreement, since the
   revision the next bullet describes. The section below
   records every hypothesis; `Translation/Satisfiability.lean` refutes the
@@ -2703,9 +2703,9 @@ What a reader has to grant:
   `EncoderRefines` holds for as many further steps as the model's position
   leaves under 65,536, and `step_send_refines`/`Braid.send_refines` take
   `EncodersLive model`: the state's encoder, if any, has emitted fewer than
-  65,536 codewords. That is the crate's real liveness limit (an epoch whose
-  peer never replies exhausts its encoder), a stated precondition rather
-  than an assumption made of every encoder.
+  65,536 codewords. That is the crate's real liveness limit (a party
+  that sends 65,536 times from one encoder exhausts it), a stated precondition
+  rather than an assumption made of every encoder.
 - **A decoder's chunks belong to one message.** `DecoderSim m` is
   parameterised by the message the decoder is collecting and speaks only
   about real chunks that are codewords of `m` (`CodewordOf`, defined through

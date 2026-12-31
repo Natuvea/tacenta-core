@@ -1167,9 +1167,11 @@ reader has to grant. The two consequences that belong here:
 - **Sending refines only while the encoder is live.** A real chunk index is
   sixteen bits, so an epoch's encoder is exhausted after 65,536 codewords;
   `step_send_refines` takes `EncodersLive` as a precondition and says
-  nothing past that point. The real code returns no chunk there and the
+  nothing past that point. The real code sends no chunk there and the
   model keeps counting; the divergence is the crate's own liveness limit,
-  reachable only by a peer that never replies for 65,536 sends.
+  reached by a party that sends 65,536 times from one encoder within an
+  epoch. What the code sends then (`EkCt1Ack` with no chunk from
+  `Ct1Received`, `None` otherwise) is tested, not proved.
 - **Receiving refines only on an unspliced stream.** `HonestChunk` assumes
   the incoming chunk is a codeword of the message the decoder is collecting.
   A chunk from a different encoding, injected with a valid index, makes the

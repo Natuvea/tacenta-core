@@ -357,8 +357,8 @@ impl Encoder {
 
     /// The next codeword, or `None` once the field's nodes are used up.
     ///
-    /// Exhaustion is unreachable in practice: the largest value the Braid sends
-    /// is 1536 bytes, or 48 codewords, against 65536 available. It returns
+    /// An encoder issues at most 65536 codewords, whatever the value's size
+    /// (mlkem-braid.md, Encoder lifetime). It returns
     /// `None` rather than repeating a codeword because a repeat would look to
     /// the decoder like a duplicate and stall the stream with no signal, which
     /// is a worse failure than an obvious one.

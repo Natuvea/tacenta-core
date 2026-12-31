@@ -496,7 +496,7 @@ def _():
     assert B.receive(ok, B.Message(5, K.AG_NONE), run.kem["b"]).state.tag == B.CT2_SAMPLED
 
 
-@case("BR-14 encoder lifetime: a state whose encoder is exhausted sends None with no codeword, stamped with its epoch, and does not change",
+@case("BR-14 encoder lifetime: a state whose encoder is exhausted sends no codeword, stamped with its epoch, and does not change; the type is EkCt1Ack from Ct1Received and None from the others",
       f"{MB} Properties a caller must know, Encoder lifetime; The state machine, Sending")
 def _():
     run = Run()
@@ -510,6 +510,19 @@ def _():
     r = B.send(s, run.kem["a"])
     assert r.message.codeword[0] == K.U16_MAX and r.state.hdr_enc.exhausted
     assert B.send(r.state, run.kem["a"]).message.codeword is None
+    run = Run()
+    run.alternate(40, deliver=lambda who, i, m: not (who == "b" and m.type == K.AG_CT1 and i % 3))
+    run.until_epoch(3)
+    seen = {r.state.tag: (who, r.state) for who, _op, _before, _after, r in run.log}
+    for tag, field in ((B.KEYS_SAMPLED, "hdr_enc"), (B.HEADER_SENT, "ek_enc"), (B.CT1_RECEIVED, "ek_enc"),
+                       (B.CT1_SAMPLED, "ct1_enc"), (B.EK_RECEIVED_CT1_SAMPLED, "ct1_enc"), (B.CT2_SAMPLED, "ct2_enc")):
+        who, s = seen[tag]
+        s = copy.deepcopy(s)
+        setattr(s, field, erasure.Encoder(getattr(s, field).chunks, K.U16_MAX, True))
+        r = B.send(s, run.kem[who])
+        want = K.AG_EK_CT1_ACK if tag == B.CT1_RECEIVED else K.AG_NONE
+        assert (r.message.type, r.message.codeword, r.message.epoch) == (want, None, s.epoch)
+        assert B.export(r.state) == B.export(s)
 
 
 @case("BR-15 persistence: every state an honest run passes through exports, imports to the same state under the reader's rules, and goes on identically; key_pair and encaps travel as opaque bytes of their stated lengths",

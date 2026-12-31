@@ -92,7 +92,7 @@ pub const COMPOSITE_LEN: usize = 2 + 32 + 4 + 4 + 8 + 8 + 8 + 1 + 1 + 2 + CHUNK_
 /// What the agreement's message carries.
 ///
 /// `Ct1Ack`, a member of the specification's set, is never produced here and
-/// has no byte: the acknowledgement always rides on an `ek_vector` chunk. A
+/// has no byte: the acknowledgement is `EkCt1Ack`, with or without a chunk. A
 /// peer emitting one therefore fails to parse rather than being ignored
 /// without notice; the Braid's page records the same reasoning.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

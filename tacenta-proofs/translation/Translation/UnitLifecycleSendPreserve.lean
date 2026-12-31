@@ -651,8 +651,8 @@ theorem braid_send_no_draw (hkcl : Tacenta.SessionUnitBraidT3.KemCloneAgrees) {R
     subst hs
     simp only [tacenta_braid.Braid.step_send] at hstep
     obtain ⟨⟨c, enc'⟩, hnc, hstep⟩ := bind_eq_ok_inv hstep
-    obtain ⟨mm, -, hstep⟩ := bind_eq_ok_inv hstep
-    simp only [ok.injEq, Prod.mk.injEq] at hstep
+    injection hstep with hstep
+    simp only [Prod.mk.injEq] at hstep
     obtain ⟨⟨-, rfl, rfl⟩, rfl⟩ := hstep
     obtain ⟨hch, hei⟩ := next_chunk_keeps hnc
     refine ⟨rfl, rfl, ?_, rfl, rfl, rfl, rfl, rfl⟩

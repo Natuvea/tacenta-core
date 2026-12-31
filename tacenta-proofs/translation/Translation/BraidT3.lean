@@ -1384,7 +1384,6 @@ theorem step_send_refines (hka : KemAgreesFor K) (hea : ErasureAgrees)
     unfold Braid.step_send
     step*
     simp only [hnc_eq]
-    unfold Msg.with
     step*
     have hmsg_ex : (Model.Braid.send K 0
         (Model.Braid.BraidState.ct1Received epoch' auth' dk ct1M ekEncM)).1 =

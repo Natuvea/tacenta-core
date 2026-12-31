@@ -1591,3 +1591,11 @@ identity-record files
 under `vectors/identity/`, replaces the named identity with the initiator's
 expectation, re-assesses every gap left open, and records the deliberate-fault
 run.
+
+### Maintenance of 2026-12-31
+
+`tacenta_reader/braid.py` (the type sent when an encoder has no codeword left)
+and case BR-14 were brought to the text of `mlkem-braid.md`, Sending. This was
+made with tool assistance for the maintainer, with the implementation and its
+tests in view. It is maintenance, not a reader pass, and it is no evidence that
+the text alone is sufficient on this point.
