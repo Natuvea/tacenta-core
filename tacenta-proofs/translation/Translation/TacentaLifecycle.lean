@@ -733,7 +733,7 @@ axiom tacenta_braid.Braid.send
     (Option tacenta_braid.Output) × tacenta_braid.Braid) × R)
 
 /-- [tacenta_braid::{tacenta_braid::Braid}::receive]:
-    Source: 'braid/src/lib.rs', lines 941:4-941:68
+    Source: 'braid/src/lib.rs', lines 948:4-948:68
     Name pattern: [tacenta_braid::{tacenta_braid::Braid}::receive]
     Visibility: public -/
 @[rust_fun "tacenta_braid::{tacenta_braid::Braid}::receive"]
@@ -743,7 +743,7 @@ axiom tacenta_braid.Braid.receive
     tacenta_braid.Output) × tacenta_braid.Braid)
 
 /-- [tacenta_braid::BraidDecodeError]
-    Source: 'braid/src/lib.rs', lines 1434:0-1434:25
+    Source: 'braid/src/lib.rs', lines 1441:0-1441:25
     Name pattern: [tacenta_braid::BraidDecodeError]
     Visibility: public -/
 @[discriminant isize, rust_type "tacenta_braid::BraidDecodeError"]
@@ -753,7 +753,7 @@ inductive tacenta_braid.BraidDecodeError where
 | Malformed : tacenta_braid.BraidDecodeError
 
 /-- [tacenta_braid::{tacenta_braid::Braid}::to_bytes]:
-    Source: 'braid/src/lib.rs', lines 1555:4-1555:48
+    Source: 'braid/src/lib.rs', lines 1562:4-1562:48
     Name pattern: [tacenta_braid::{tacenta_braid::Braid}::to_bytes]
     Visibility: public -/
 @[rust_fun "tacenta_braid::{tacenta_braid::Braid}::to_bytes"]
@@ -761,7 +761,7 @@ axiom tacenta_braid.Braid.to_bytes
   : tacenta_braid.Braid → Result (zeroize.Zeroizing (alloc.vec.Vec Std.U8))
 
 /-- [tacenta_braid::{tacenta_braid::Braid}::from_bytes]:
-    Source: 'braid/src/lib.rs', lines 1819:4-1819:70
+    Source: 'braid/src/lib.rs', lines 1826:4-1826:70
     Name pattern: [tacenta_braid::{tacenta_braid::Braid}::from_bytes]
     Visibility: public -/
 @[rust_fun "tacenta_braid::{tacenta_braid::Braid}::from_bytes"]

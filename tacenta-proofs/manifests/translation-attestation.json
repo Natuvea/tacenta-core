@@ -1,7 +1,7 @@
 {
   "schema_version": 4,
   "_note": "Written only by `tacenta-proofs/scripts/attest.py --refresh-translation` after the source tree is committed and `scripts/run-aeneas.sh` has run on the pinned toolchain, and compared against by every other mode. A green `attest.py --check` establishes that each generated Translation/Tacenta*.lean is a module run-aeneas.sh produces, is byte for byte the file recorded here, declares exactly the axioms recorded here (fully qualified names read from the text, one per declaration; no-sorry.sh compares the same record with what the axiom audit saw in the built environment), and that the Rust verified zone it was generated from, and the workspace inputs that shape every zone's extraction (Cargo.toml and its profiles, Cargo.lock, .cargo/, the kdf and kem crates), hash to what they hashed to when this was written, as recorded by whoever ran the toolchain. Where a zone is assembled rather than written (the Triple, Braid-and-erasure, and complete Session units), the record carries an `assembly` field naming the script and every leaf tree it was assembled from, with their hashes, and --check fails if any of them has moved since; each assembly script's --check mode is the separate question of whether the unit crate in the tree is what those leaves assemble to. It does not establish that the toolchain was run, or run honestly: that is checked by regenerating with run-aeneas.sh and diffing, which REPRODUCING.md describes.",
-  "generated_at_commit": "a3a5c4769a7180ca0908b9410459914ee84daf07",
+  "generated_at_commit": "7404d5c444a4bc09af4297750c52f51dff1201eb",
   "aeneas": {
     "release": "nightly-2026.07.22-b1214ca",
     "commit": "b1214ca0a024e8121f41fe2b2ed15e26af02373b"
@@ -9,7 +9,7 @@
   "generated_files": {
     "tacenta-proofs/translation/Translation/TacentaBraid.lean": {
       "module": "TacentaBraid",
-      "sha256": "ae937fc7ebcd9a19bcdd6e6bd1cf4a624ada3a9d3697b85c81fb2bf4803b59a7",
+      "sha256": "45f6a42883ff4088a19f6f4bd0af4ef993a98ff846b8c7a59aa36eeabe87cfe0",
       "axioms": [
         "tacenta_braid.Array.Insts.ZeroizeZeroize.zeroize",
         "tacenta_braid.alloc.vec.Vec.Insts.ZeroizeZeroize.zeroize",
@@ -72,12 +72,12 @@
         "tacenta_braid.zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop"
       ],
       "zone": "tacenta-core/braid",
-      "zone_sha256": "fb74220a00d1d55032e3d2d1b0a64a360dae04cb6ece12c613ce07d099902b29",
+      "zone_sha256": "75d30372e21861ebf5f4c964ab4854cae32d3d5d3edc5b42e6e023a0d46cff61",
       "workspace_sha256": "f63815309225c05864412aa803addba729da6934005d887637027473f1cb8512"
     },
     "tacenta-proofs/translation/Translation/TacentaBraidUnit.lean": {
       "module": "TacentaBraidUnit",
-      "sha256": "d7b4e54298f5a98867b3dc04c178de137b74a781f92c6553e6fba8e6672fe5aa",
+      "sha256": "12ff3438cfec9b73089c40b0279bee5ffad617b6303325578cfaf937cb31c8b0",
       "axioms": [
         "tacenta_braid_unit.Array.Insts.ZeroizeZeroize.zeroize",
         "tacenta_braid_unit.alloc.vec.Vec.Insts.ZeroizeZeroize.zeroize",
@@ -119,14 +119,14 @@
         "tacenta_braid_unit.zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop"
       ],
       "zone": "tacenta-core/braid-unit",
-      "zone_sha256": "743bcab853386bad28251942f7ac21bec721e177e499da756075d9551399579a",
+      "zone_sha256": "4deb47328e2b9ab5f092e11f5c920237005c6be00637d1c03f761f70e973436f",
       "workspace_sha256": "f63815309225c05864412aa803addba729da6934005d887637027473f1cb8512",
       "assembly": {
         "script": "tacenta-proofs/scripts/assemble-braid-unit.sh",
         "script_sha256": "c95c7d9fef7a2fb6e1eba9bf37600bf5313a602f78a556a85aef23d2ad35a729",
         "sources": {
-          "tacenta-core/braid": "fb74220a00d1d55032e3d2d1b0a64a360dae04cb6ece12c613ce07d099902b29",
-          "tacenta-core/erasure": "e3015ee19d0e6d53b267c99069b47209f07adc592e8e6a765474aaf98d49d366"
+          "tacenta-core/braid": "75d30372e21861ebf5f4c964ab4854cae32d3d5d3edc5b42e6e023a0d46cff61",
+          "tacenta-core/erasure": "e7e1ff8b217baaae33c7ea25008c2880d6f13d269354ff92d9697c47a42184ee"
         }
       }
     },
@@ -138,12 +138,12 @@
         "tacenta_erasure.core.num.Usize.div_ceil"
       ],
       "zone": "tacenta-core/erasure",
-      "zone_sha256": "e3015ee19d0e6d53b267c99069b47209f07adc592e8e6a765474aaf98d49d366",
+      "zone_sha256": "e7e1ff8b217baaae33c7ea25008c2880d6f13d269354ff92d9697c47a42184ee",
       "workspace_sha256": "f63815309225c05864412aa803addba729da6934005d887637027473f1cb8512"
     },
     "tacenta-proofs/translation/Translation/TacentaLifecycle.lean": {
       "module": "TacentaLifecycle",
-      "sha256": "42c292b01f171fbae74f2de906c105cda5fffeb154a506d0b69278208d09c4b3",
+      "sha256": "9cbd8477e26c7ad038b3c28e17815c5e691cb6f7b4409d07789da877ccd915c3",
       "axioms": [
         "tacenta_lifecycle.Array.Insts.ZeroizeZeroize.zeroize",
         "tacenta_lifecycle.Pair.Insts.ZeroizeZeroize.zeroize",
@@ -309,7 +309,7 @@
     },
     "tacenta-proofs/translation/Translation/TacentaSessionUnit.lean": {
       "module": "TacentaSessionUnit",
-      "sha256": "6f227337306f50a2fe3e758e705c4eb86273d7cf80aedcccce0eb6b7708e2fb2",
+      "sha256": "4de91444f66b3477b697f6c9ab11d9e466965a44e1f405f06a2a27909a7b8171",
       "axioms": [
         "tacenta_session_unit.Array.Insts.ZeroizeZeroize.zeroize",
         "tacenta_session_unit.Pair.Insts.ZeroizeZeroize.zeroize",
@@ -399,7 +399,7 @@
         "tacenta_session_unit.zeroize.__internal.AssertZeroize.Blanket.zeroize_or_on_drop"
       ],
       "zone": "tacenta-core/session-unit",
-      "zone_sha256": "002644883435c7c75089a25cf1359a33e74a3e5f3fff62393b7976d1b51543eb",
+      "zone_sha256": "8b80a9a7abd25d8240f109c6af0eb834e7f22d7e2a7e9cb8cba235075843e233",
       "workspace_sha256": "f63815309225c05864412aa803addba729da6934005d887637027473f1cb8512",
       "assembly": {
         "script": "tacenta-proofs/scripts/assemble-session-unit.sh",
@@ -408,10 +408,10 @@
           "tacenta-core/ratchet": "150a5b2fb54e24053f4243bbbb44e5a9053488b828ffa6116b74c50d3417360c",
           "tacenta-core/spqr": "22e1beb73b79b542d323247a7db44023d38791d39a23ca7a742f6b77eea1aaf0",
           "tacenta-core/triple": "5b8836ebd7e95776bebda01eae96fb6c31b35b180c5d8a0373425572cfd87d95",
-          "tacenta-core/erasure": "e3015ee19d0e6d53b267c99069b47209f07adc592e8e6a765474aaf98d49d366",
-          "tacenta-core/braid": "fb74220a00d1d55032e3d2d1b0a64a360dae04cb6ece12c613ce07d099902b29",
+          "tacenta-core/erasure": "e7e1ff8b217baaae33c7ea25008c2880d6f13d269354ff92d9697c47a42184ee",
+          "tacenta-core/braid": "75d30372e21861ebf5f4c964ab4854cae32d3d5d3edc5b42e6e023a0d46cff61",
           "tacenta-core/session": "8787922771750122604b33da2448b26a5cd80320a05b57eab6794013adf4bd7d",
-          "tacenta-core/wire": "84e7a287ab04b1ca0c3cd9e81e07ab5ea2f0b9f42357d9587a41e2fbe3c698ea",
+          "tacenta-core/wire": "da4ac60ea73418739211e46b90761fd73235e54216c401ccaca6964ad217ecb7",
           "tacenta-core/lifecycle": "be897d069c88ef60655909be857727221f71bc89be5fd994e7a74da4fb978f13"
         }
       }
@@ -483,7 +483,7 @@
         "tacenta_wire.core.option.Option.Insts.CoreFmtDebug.fmt"
       ],
       "zone": "tacenta-core/wire",
-      "zone_sha256": "84e7a287ab04b1ca0c3cd9e81e07ab5ea2f0b9f42357d9587a41e2fbe3c698ea",
+      "zone_sha256": "da4ac60ea73418739211e46b90761fd73235e54216c401ccaca6964ad217ecb7",
       "workspace_sha256": "f63815309225c05864412aa803addba729da6934005d887637027473f1cb8512"
     }
   }

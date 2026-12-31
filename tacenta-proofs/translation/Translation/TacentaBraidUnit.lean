@@ -4401,7 +4401,7 @@ def tacenta_braid.Braid.is_initiator
   | tacenta_braid.State.Failed => ok none
 
 /-- [tacenta_braid_unit::tacenta_braid::key_pair_valid]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1890:0-1894:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1897:0-1901:1 -/
 def tacenta_braid.key_pair_valid
   (kp : tacenta_kem.IncrementalKeyPair) : Result Bool := do
   let header ← tacenta_kem.IncrementalKeyPair.header kp
@@ -4411,14 +4411,14 @@ def tacenta_braid.key_pair_valid
   tacenta_kem.validate_ek s s1
 
 /-- [tacenta_braid_unit::tacenta_braid::decoder_sized]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1873:0-1875:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1880:0-1882:1 -/
 def tacenta_braid.decoder_sized
   (dec : tacenta_erasure.Decoder) (len : Std.Usize) : Result Bool := do
   let i ← tacenta_erasure.Decoder.impl.size dec
   ok (i = len)
 
 /-- [tacenta_braid_unit::tacenta_braid::encoder_sized]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1869:0-1871:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1876:0-1878:1 -/
 def tacenta_braid.encoder_sized
   (enc : tacenta_erasure.Encoder) (len : Std.Usize) : Result Bool := do
   let i ← tacenta_erasure.Encoder.needed enc
@@ -4618,13 +4618,13 @@ def tacenta_braid.Braid.reported
   ok (core.num.U64.saturating_sub i 1#u64)
 
 /-- [tacenta_braid_unit::tacenta_braid::state_back]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1431:0-1433:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1438:0-1440:1 -/
 def tacenta_braid.state_back
   (state : tacenta_braid.State) : Result tacenta_braid.State := do
   ok state
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Braid}::step_send]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 722:4-927:5 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 722:4-934:5 -/
 def tacenta_braid.Braid.step_send
   {R : Type} (rand_core_1RngCoreInst : rand_core_1.RngCore R)
   (rand_core_1CryptoRngInst : rand_core_1.CryptoRng R)
@@ -4665,9 +4665,8 @@ def tacenta_braid.Braid.step_send
       ek_enc1), rng)
   | tacenta_braid.State.Ct1Received epoch auth kp ct1 ek_enc =>
     let (chunk, ek_enc1) ← tacenta_erasure.Encoder.next_chunk ek_enc
-    let m ← tacenta_braid.Msg.with epoch tacenta_braid.MsgType.EkCt1Ack chunk
-    ok ((m, none, tacenta_braid.State.Ct1Received epoch auth kp ct1 ek_enc1),
-      rng)
+    ok (({ epoch, ty := tacenta_braid.MsgType.EkCt1Ack, data := chunk }, none,
+      tacenta_braid.State.Ct1Received epoch auth kp ct1 ek_enc1), rng)
   | tacenta_braid.State.EkSentCt1Received epoch _ _ _ _ =>
     let s ← tacenta_braid.state_back state
     let m ← tacenta_braid.Msg.empty epoch
@@ -4753,7 +4752,7 @@ def tacenta_braid.Braid.send
   ok ((msg, i, out, { state := next }), rng1)
 
 /-- [tacenta_braid_unit::tacenta_braid::finish_encaps]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1407:0-1426:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1414:0-1433:1 -/
 def tacenta_braid.finish_encaps
   (epoch : Std.U64) (auth : tacenta_braid.Auth)
   (encaps : tacenta_kem.EncapsState) (ct1 : Slice Std.U8)
@@ -4773,7 +4772,7 @@ def tacenta_braid.finish_encaps
   | core.result.Result.Err _ => ok tacenta_braid.State.Failed
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Braid}::step_receive]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 982:4-1402:5 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 989:4-1409:5 -/
 def tacenta_braid.Braid.step_receive
   (self : tacenta_braid.Braid) (state : tacenta_braid.State)
   (msg : tacenta_braid.Msg) :
@@ -5066,7 +5065,7 @@ def tacenta_braid.Braid.step_receive
   | tacenta_braid.State.Failed => ok (none, tacenta_braid.State.Failed)
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Braid}::receive]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 962:4-971:5
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 969:4-978:5
     Visibility: public -/
 def tacenta_braid.Braid.receive
   (self : tacenta_braid.Braid) (msg : tacenta_braid.Msg) :
@@ -5085,7 +5084,7 @@ def tacenta_braid.Braid.receive
     ok (o.key_epoch, o1, { state := next })
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Braid}::commit]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 978:4-980:5
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 985:4-987:5
     Visibility: public -/
 def tacenta_braid.Braid.commit
   (self : tacenta_braid.Braid) (next : tacenta_braid.Braid) :
@@ -5094,17 +5093,17 @@ def tacenta_braid.Braid.commit
   ok next
 
 /-- [tacenta_braid_unit::tacenta_braid::CHUNK_SIZE]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1437:0-1437:42
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1444:0-1444:42
     Visibility: public -/
 @[global_simps, irreducible]
 def tacenta_braid.CHUNK_SIZE : Std.Usize := tacenta_erasure.CHUNK_BYTES
 
 /-- [tacenta_braid_unit::tacenta_braid::STATE_VERSION]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1443:0-1443:31 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1450:0-1450:31 -/
 @[global_simps, irreducible] def tacenta_braid.STATE_VERSION : Std.U8 := 1#u8
 
 /-- [tacenta_braid_unit::tacenta_braid::BraidDecodeError]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1455:0-1459:1
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1462:0-1466:1
     Visibility: public -/
 @[discriminant isize]
 inductive tacenta_braid.BraidDecodeError where
@@ -5113,7 +5112,7 @@ inductive tacenta_braid.BraidDecodeError where
 | Malformed : tacenta_braid.BraidDecodeError
 
 /-- [tacenta_braid_unit::tacenta_braid::{impl core::clone::Clone for tacenta_braid_unit::tacenta_braid::BraidDecodeError}::clone]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:9-1454:14
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:9-1461:14
     Visibility: public -/
 def tacenta_braid.BraidDecodeError.Insts.CoreCloneClone.clone
   (self : tacenta_braid.BraidDecodeError) :
@@ -5122,7 +5121,7 @@ def tacenta_braid.BraidDecodeError.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [tacenta_braid_unit::tacenta_braid::{impl core::clone::Clone for tacenta_braid_unit::tacenta_braid::BraidDecodeError}]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:9-1454:14 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:9-1461:14 -/
 @[reducible]
 def tacenta_braid.BraidDecodeError.Insts.CoreCloneClone : core.clone.Clone
   tacenta_braid.BraidDecodeError := {
@@ -5130,7 +5129,7 @@ def tacenta_braid.BraidDecodeError.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [tacenta_braid_unit::tacenta_braid::{impl core::marker::Copy for tacenta_braid_unit::tacenta_braid::BraidDecodeError}]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:16-1454:20 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:16-1461:20 -/
 @[reducible]
 def tacenta_braid.BraidDecodeError.Insts.CoreMarkerCopy : core.marker.Copy
   tacenta_braid.BraidDecodeError := {
@@ -5138,14 +5137,14 @@ def tacenta_braid.BraidDecodeError.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [tacenta_braid_unit::tacenta_braid::{impl core::marker::StructuralPartialEq for tacenta_braid_unit::tacenta_braid::BraidDecodeError}]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:22-1454:31 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:22-1461:31 -/
 @[reducible]
 def tacenta_braid.BraidDecodeError.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq tacenta_braid.BraidDecodeError := {
 }
 
 /-- [tacenta_braid_unit::tacenta_braid::{impl core::cmp::PartialEq<tacenta_braid_unit::tacenta_braid::BraidDecodeError> for tacenta_braid_unit::tacenta_braid::BraidDecodeError}::eq]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:22-1454:31
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:22-1461:31
     Visibility: public -/
 def tacenta_braid.BraidDecodeError.Insts.CoreCmpPartialEqBraidDecodeError.eq
   (self : tacenta_braid.BraidDecodeError)
@@ -5157,7 +5156,7 @@ def tacenta_braid.BraidDecodeError.Insts.CoreCmpPartialEqBraidDecodeError.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [tacenta_braid_unit::tacenta_braid::{impl core::cmp::PartialEq<tacenta_braid_unit::tacenta_braid::BraidDecodeError> for tacenta_braid_unit::tacenta_braid::BraidDecodeError}]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:22-1454:31 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:22-1461:31 -/
 @[reducible]
 def tacenta_braid.BraidDecodeError.Insts.CoreCmpPartialEqBraidDecodeError :
   core.cmp.PartialEq tacenta_braid.BraidDecodeError
@@ -5167,14 +5166,14 @@ def tacenta_braid.BraidDecodeError.Insts.CoreCmpPartialEqBraidDecodeError :
 }
 
 /-- [tacenta_braid_unit::tacenta_braid::{impl core::cmp::Eq for tacenta_braid_unit::tacenta_braid::BraidDecodeError}::assert_fields_are_eq]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:33-1454:35
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:33-1461:35
     Visibility: public -/
 def tacenta_braid.BraidDecodeError.Insts.CoreCmpEq.assert_fields_are_eq
   (self : tacenta_braid.BraidDecodeError) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [tacenta_braid_unit::tacenta_braid::{impl core::cmp::Eq for tacenta_braid_unit::tacenta_braid::BraidDecodeError}]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:33-1454:35 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:33-1461:35 -/
 @[reducible]
 def tacenta_braid.BraidDecodeError.Insts.CoreCmpEq : core.cmp.Eq
   tacenta_braid.BraidDecodeError := {
@@ -5185,7 +5184,7 @@ def tacenta_braid.BraidDecodeError.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [tacenta_braid_unit::tacenta_braid::{impl core::fmt::Debug for tacenta_braid_unit::tacenta_braid::BraidDecodeError}::fmt]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:37-1454:42
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:37-1461:42
     Visibility: public -/
 def tacenta_braid.BraidDecodeError.Insts.CoreFmtDebug.fmt
   (self : tacenta_braid.BraidDecodeError) (f : core.fmt.Formatter) :
@@ -5200,7 +5199,7 @@ def tacenta_braid.BraidDecodeError.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Malformed")
 
 /-- Trait implementation: [tacenta_braid_unit::tacenta_braid::{impl core::fmt::Debug for tacenta_braid_unit::tacenta_braid::BraidDecodeError}]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1454:37-1454:42 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1461:37-1461:42 -/
 @[reducible]
 def tacenta_braid.BraidDecodeError.Insts.CoreFmtDebug : core.fmt.Debug
   tacenta_braid.BraidDecodeError := {
@@ -5208,7 +5207,7 @@ def tacenta_braid.BraidDecodeError.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Auth}::to_bytes]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1462:4-1467:5 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1469:4-1474:5 -/
 def tacenta_braid.Auth.to_bytes
   (self : tacenta_braid.Auth) : Result (Array Std.U8 64#usize) := do
   let out := Array.repeat 64#usize 0#u8
@@ -5228,7 +5227,7 @@ def tacenta_braid.Auth.to_bytes
   ok (index_mut_back1 s5)
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Auth}::from_bytes]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1469:4-1475:5 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1476:4-1482:5 -/
 def tacenta_braid.Auth.from_bytes
   (bytes : Array Std.U8 64#usize) : Result tacenta_braid.Auth := do
   let root_key := Array.repeat 32#usize 0#u8
@@ -5250,22 +5249,22 @@ def tacenta_braid.Auth.from_bytes
   ok { root_key := root_key1, mac_key := mac_key1 }
 
 /-- [tacenta_braid_unit::tacenta_braid::HEAD_LEN]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1481:0-1481:30 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1488:0-1488:30 -/
 @[global_simps, irreducible]
 def tacenta_braid.HEAD_LEN : Result Std.Usize := 1#usize + 1#usize
 
 /-- [tacenta_braid_unit::tacenta_braid::EPOCH_AND_AUTH_LEN]
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1482:0-1482:41 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1489:0-1489:41 -/
 @[global_simps, irreducible]
 def tacenta_braid.EPOCH_AND_AUTH_LEN : Result Std.Usize := 8#usize + 64#usize
 
 /-- [tacenta_braid_unit::tacenta_braid::len_prefixed_len]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1486:0-1488:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1493:0-1495:1 -/
 def tacenta_braid.len_prefixed_len (len : Std.Usize) : Result Std.Usize := do
   4#usize + len
 
 /-- [tacenta_braid_unit::tacenta_braid::push_len_prefixed]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1495:0-1498:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1502:0-1505:1 -/
 def tacenta_braid.push_len_prefixed
   (out : alloc.vec.Vec Std.U8) (bytes : Slice Std.U8) :
   Result (alloc.vec.Vec Std.U8)
@@ -5278,7 +5277,7 @@ def tacenta_braid.push_len_prefixed
   alloc.vec.Vec.extend_from_slice core.clone.CloneU8 out1 bytes
 
 /-- [tacenta_braid_unit::tacenta_braid::take_len_prefixed]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1503:0-1527:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1510:0-1534:1 -/
 def tacenta_braid.take_len_prefixed
   (bytes : Slice Std.U8) (pos : Std.Usize) :
   Result (Option ((Slice Std.U8) × Std.Usize))
@@ -5316,7 +5315,7 @@ def tacenta_braid.take_len_prefixed
           ok (some (s4, e))
 
 /-- [tacenta_braid_unit::tacenta_braid::read_u64]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1529:0-1536:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1536:0-1543:1 -/
 def tacenta_braid.read_u64
   (bytes : Slice Std.U8) (pos : Std.Usize) : Result (Option Std.U64) := do
   let i := Slice.len bytes
@@ -5335,7 +5334,7 @@ def tacenta_braid.read_u64
     ok (some i2)
 
 /-- [tacenta_braid_unit::tacenta_braid::read_epoch]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1549:0-1557:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1556:0-1564:1 -/
 def tacenta_braid.read_epoch
   (bytes : Slice Std.U8) (pos : Std.Usize) : Result (Option Std.U64) := do
   let o ← tacenta_braid.read_u64 bytes pos
@@ -5346,7 +5345,7 @@ def tacenta_braid.read_epoch
               else ok o
 
 /-- [tacenta_braid_unit::tacenta_braid::read_auth]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1559:0-1566:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1566:0-1573:1 -/
 def tacenta_braid.read_auth
   (bytes : Slice Std.U8) (pos : Std.Usize) :
   Result (Option (tacenta_braid.Auth × Std.Usize))
@@ -5367,7 +5366,7 @@ def tacenta_braid.read_auth
     ok (some (a2, i1))
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Braid}::encoded_len]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1740:4-1837:5 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1747:4-1844:5 -/
 def tacenta_braid.Braid.encoded_len
   (self : tacenta_braid.Braid) : Result Std.Usize := do
   match self.state with
@@ -5538,7 +5537,7 @@ def tacenta_braid.Braid.encoded_len
   | tacenta_braid.State.Failed => tacenta_braid.HEAD_LEN
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Braid}::to_bytes]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1576:4-1727:5
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1583:4-1734:5
     Visibility: public -/
 def tacenta_braid.Braid.to_bytes
   (self : tacenta_braid.Braid) :
@@ -5752,7 +5751,7 @@ def tacenta_braid.Braid.to_bytes
     (zeroize.Zeroize.Blanket U8.Insts.ZeroizeDefaultIsZeroes)) out3
 
 /-- [tacenta_braid_unit::tacenta_braid::decode_state]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1905:0-2238:1 -/
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1912:0-2245:1 -/
 def tacenta_braid.decode_state
   (tag : Std.U8) (bytes : Slice Std.U8) (pos : Std.Usize) :
   Result (Option (tacenta_braid.State × Std.Usize))
@@ -6133,7 +6132,7 @@ def tacenta_braid.decode_state
   | _ => ok none
 
 /-- [tacenta_braid_unit::tacenta_braid::{tacenta_braid_unit::tacenta_braid::Braid}::from_bytes]:
-    Source: 'braid-unit/src/tacenta_braid.rs', lines 1840:4-1862:5
+    Source: 'braid-unit/src/tacenta_braid.rs', lines 1847:4-1869:5
     Visibility: public -/
 def tacenta_braid.Braid.from_bytes
   (bytes : Slice Std.U8) :
